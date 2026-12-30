@@ -14,7 +14,7 @@ import JobRawPostSection from "@/components/JobOverrides/JobRawPostSection";
 import JobDetailNotAJobShell from "@/components/JobOverrides/JobDetailNotAJobShell";
 import { toFitJobInput } from "@/lib/fit";
 import Link from "next/link";
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -223,237 +223,238 @@ export default async function JobDetailPage({
 
       <main className="max-w-6xl mx-auto px-4 mt-8">
         <JobDetailNotAJobShell jobId={String(job.job_id)}>
-        {/* Left Column: Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            {/* Core Info */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-8">
-              <div className="mb-6">
-                <h1 className="text-3xl font-bold text-slate-900 mb-2">
-                  {job.role_title}
-                </h1>
-                <div className="flex items-center justify-between">
-                  <p className="text-lg text-slate-600">
-                    <Link
-                      href={`/companies/${encodeURIComponent(String(job.company_id))}`}
-                      className="hover:text-blue-600 transition-colors"
-                    >
-                      {job.company_name}
-                    </Link>
-                    {job.industry ? ` · ${job.industry}` : ""}
-                  </p>
-                  <div className="text-right flex gap-2">
-                    <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded uppercase tracking-wider">
-                      {job.level}
-                    </span>
-
-                    {job.location_remote === 1 && (
-                      <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded uppercase tracking-wider">
-                        {`Remote${job.location_timezone ? ` (${job.location_timezone})` : ""}`}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-y border-slate-100">
-                <JobSalaryCard
-                  jobId={job.job_id}
-                  baseSalaryMin={job.salary_min}
-                  baseSalaryMax={job.salary_max}
-                  baseVisaSupported={job.location_visa_supported}
-                  baseTechStack={baseTechStack}
-                />
-                <div>
-                  <p className="text-xs text-slate-400 mb-1">Location</p>
-                  <p className="font-semibold text-slate-900">
-                    {displayLocation()}
-                  </p>
-                </div>
-                <JobVisaSupportCard
-                  jobId={job.job_id}
-                  baseVisaSupported={job.location_visa_supported}
-                  baseSalaryMin={job.salary_min}
-                  baseSalaryMax={job.salary_max}
-                  baseTechStack={baseTechStack}
-                />
-                <div>
-                  <p className="text-xs text-slate-400 mb-1">Funding Stage</p>
-                  <p className="font-semibold text-slate-900">
-                    {job.funding_stage || "Unknown"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8">
-                <h3 className="text-sm font-bold text-slate-900 mb-4 uppercase tracking-tight">
-                  Job Responsibilities
-                </h3>
-                <ul className="space-y-3">
-                  {responsibilities.map((item, i) => (
-                    <li
-                      key={i}
-                      className="flex gap-3 text-slate-600 text-sm leading-relaxed"
-                    >
-                      <span className="text-blue-500 font-bold">•</span> {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Required Skills */}
-              {requiredSkills.length > 0 && (
-                <div className="mt-8 pt-6 border-t border-slate-100">
-                  <h3 className="text-sm font-bold text-slate-900 mb-4 uppercase tracking-tight">
-                    Required Skills
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {requiredSkills.map((skill, i) => (
-                      <span
-                        key={i}
-                        className="px-3 py-1 bg-blue-50 text-blue-700 border border-blue-100 rounded-full text-xs font-semibold"
+          {/* Left Column: Main Content */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-8">
+              {/* Core Info */}
+              <section className="bg-white rounded-2xl border border-slate-200 p-8">
+                <div className="mb-6">
+                  <h1 className="text-3xl font-bold text-slate-900 mb-2">
+                    {job.role_title}
+                  </h1>
+                  <div className="flex items-center justify-between">
+                    <p className="text-lg text-slate-600">
+                      <Link
+                        href={`/companies/${encodeURIComponent(String(job.company_id))}`}
+                        className="hover:text-blue-600 transition-colors"
                       >
-                        {skill}
+                        {job.company_name}
+                      </Link>
+                      {job.industry ? ` · ${job.industry}` : ""}
+                    </p>
+                    <div className="text-right flex gap-2">
+                      <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded uppercase tracking-wider">
+                        {job.level}
                       </span>
-                    ))}
+
+                      {job.location_remote === 1 && (
+                        <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded uppercase tracking-wider">
+                          {`Remote${job.location_timezone ? ` (${job.location_timezone})` : ""}`}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              )}
-            </section>
 
-            {/* Engineering & Technology */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-8">
-              <h2 className="text-xl font-bold text-slate-900 mb-6">
-                Engineering Culture & Tech Stack
-              </h2>
-              <div className="flex flex-wrap gap-2 mb-8">
-                <JobTechStackTags
-                  jobId={job.job_id}
-                  baseTechStack={baseTechStack}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {engineeringSignals.map((signal, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-3 p-3 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-100 text-sm"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                    {signal}
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Raw Post (HN reference) */}
-            <JobRawPostSection
-              jobData={rawPostData}
-              baseTechStack={baseTechStack}
-            />
-          </div>
-
-          {/* Right Sidebar */}
-          <div className="space-y-6">
-            {/* Application Status — shown only when job is bookmarked */}
-            <BookmarkStatusSection jobId={job.job_id} />
-
-            {/* Risk Assessment */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-              <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <svg
-                  className="w-4 h-4 text-amber-500"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                    clipRule="evenodd"
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-y border-slate-100">
+                  <JobSalaryCard
+                    jobId={job.job_id}
+                    baseSalaryMin={job.salary_min}
+                    baseSalaryMax={job.salary_max}
+                    baseVisaSupported={job.location_visa_supported}
+                    baseTechStack={baseTechStack}
                   />
-                </svg>
-                AI Risk Insights
-              </h3>
-              <div className="space-y-3">
-                {riskFlags.length > 0 ? (
-                  riskFlags.map((risk, i) => (
+                  <div>
+                    <p className="text-xs text-slate-400 mb-1">Location</p>
+                    <p className="font-semibold text-slate-900">
+                      {displayLocation()}
+                    </p>
+                  </div>
+                  <JobVisaSupportCard
+                    jobId={job.job_id}
+                    baseVisaSupported={job.location_visa_supported}
+                    baseSalaryMin={job.salary_min}
+                    baseSalaryMax={job.salary_max}
+                    baseTechStack={baseTechStack}
+                  />
+                  <div>
+                    <p className="text-xs text-slate-400 mb-1">Funding Stage</p>
+                    <p className="font-semibold text-slate-900">
+                      {job.funding_stage || "Unknown"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-8">
+                  <h3 className="text-sm font-bold text-slate-900 mb-4 uppercase tracking-tight">
+                    Job Responsibilities
+                  </h3>
+                  <ul className="space-y-3">
+                    {responsibilities.map((item, i) => (
+                      <li
+                        key={i}
+                        className="flex gap-3 text-slate-600 text-sm leading-relaxed"
+                      >
+                        <span className="text-blue-500 font-bold">•</span>{" "}
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Required Skills */}
+                {requiredSkills.length > 0 && (
+                  <div className="mt-8 pt-6 border-t border-slate-100">
+                    <h3 className="text-sm font-bold text-slate-900 mb-4 uppercase tracking-tight">
+                      Required Skills
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {requiredSkills.map((skill, i) => (
+                        <span
+                          key={i}
+                          className="px-3 py-1 bg-blue-50 text-blue-700 border border-blue-100 rounded-full text-xs font-semibold"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              {/* Engineering & Technology */}
+              <section className="bg-white rounded-2xl border border-slate-200 p-8">
+                <h2 className="text-xl font-bold text-slate-900 mb-6">
+                  Engineering Culture & Tech Stack
+                </h2>
+                <div className="flex flex-wrap gap-2 mb-8">
+                  <JobTechStackTags
+                    jobId={job.job_id}
+                    baseTechStack={baseTechStack}
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {engineeringSignals.map((signal, i) => (
                     <div
                       key={i}
-                      className={`p-3 rounded-xl border text-xs leading-relaxed ${
-                        risk.severity === "high"
-                          ? "bg-red-50 border-red-100 text-red-700"
-                          : "bg-amber-50 border-amber-100 text-amber-800"
-                      }`}
+                      className="flex items-center gap-3 p-3 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-100 text-sm"
                     >
-                      <strong>{risk.flag}</strong>
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                      {signal}
                     </div>
-                  ))
-                ) : (
-                  <p className="text-xs text-slate-400 italic">
-                    No major risk signals detected.
-                  </p>
-                )}
-              </div>
-            </section>
+                  ))}
+                </div>
+              </section>
 
-            {/* Company News */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-6">
-              <h3 className="text-sm font-bold text-slate-900 mb-4">
-                Recent News
-              </h3>
-              <div className="space-y-4">
-                {recentNews.map((news, i) => (
-                  <a
-                    key={i}
-                    href={news.url}
-                    target="_blank"
-                    className="block group"
+              {/* Raw Post (HN reference) */}
+              <JobRawPostSection
+                jobData={rawPostData}
+                baseTechStack={baseTechStack}
+              />
+            </div>
+
+            {/* Right Sidebar */}
+            <div className="space-y-6">
+              {/* Application Status — shown only when job is bookmarked */}
+              <BookmarkStatusSection jobId={job.job_id} />
+
+              {/* Risk Assessment */}
+              <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <svg
+                    className="w-4 h-4 text-amber-500"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
                   >
-                    <p className="text-xs text-slate-500 mb-1">{news.date}</p>
-                    <p className="text-sm font-medium text-slate-800 group-hover:text-blue-600 line-clamp-2 leading-snug">
-                      {news.title}
+                    <path
+                      fillRule="evenodd"
+                      d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  AI Risk Insights
+                </h3>
+                <div className="space-y-3">
+                  {riskFlags.length > 0 ? (
+                    riskFlags.map((risk, i) => (
+                      <div
+                        key={i}
+                        className={`p-3 rounded-xl border text-xs leading-relaxed ${
+                          risk.severity === "high"
+                            ? "bg-red-50 border-red-100 text-red-700"
+                            : "bg-amber-50 border-amber-100 text-amber-800"
+                        }`}
+                      >
+                        <strong>{risk.flag}</strong>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-xs text-slate-400 italic">
+                      No major risk signals detected.
                     </p>
-                  </a>
-                ))}
-                {recentNews.length === 0 && (
-                  <p className="text-xs text-slate-400 italic">
-                    No recent updates
-                  </p>
-                )}
-              </div>
-            </section>
+                  )}
+                </div>
+              </section>
 
-            {/* Metadata */}
-            <div className="p-4 bg-slate-100 rounded-xl">
-              <p className="text-[10px] text-slate-400 leading-normal uppercase font-bold mb-2 tracking-widest">
-                Data Source
-              </p>
-              <p className="text-[11px] text-slate-500">
-                Content parsed by LLM from Hacker News raw data. Confidence:
-                <span
-                  className={`ml-1 font-bold ${
-                    job.confidence === "high"
-                      ? "text-emerald-600"
-                      : "text-amber-600"
-                  }`}
-                >
-                  {job.confidence.toUpperCase()}
-                </span>
-              </p>
+              {/* Company News */}
+              <section className="bg-white rounded-2xl border border-slate-200 p-6">
+                <h3 className="text-sm font-bold text-slate-900 mb-4">
+                  Recent News
+                </h3>
+                <div className="space-y-4">
+                  {recentNews.map((news, i) => (
+                    <a
+                      key={i}
+                      href={news.url}
+                      target="_blank"
+                      className="block group"
+                    >
+                      <p className="text-xs text-slate-500 mb-1">{news.date}</p>
+                      <p className="text-sm font-medium text-slate-800 group-hover:text-blue-600 line-clamp-2 leading-snug">
+                        {news.title}
+                      </p>
+                    </a>
+                  ))}
+                  {recentNews.length === 0 && (
+                    <p className="text-xs text-slate-400 italic">
+                      No recent updates
+                    </p>
+                  )}
+                </div>
+              </section>
+
+              {/* Metadata */}
+              <div className="p-4 bg-slate-100 rounded-xl">
+                <p className="text-[10px] text-slate-400 leading-normal uppercase font-bold mb-2 tracking-widest">
+                  Data Source
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Content parsed by LLM from Hacker News raw data. Confidence:
+                  <span
+                    className={`ml-1 font-bold ${
+                      job.confidence === "high"
+                        ? "text-emerald-600"
+                        : "text-amber-600"
+                    }`}
+                  >
+                    {job.confidence.toUpperCase()}
+                  </span>
+                </p>
+              </div>
             </div>
           </div>
-        </div>
         </JobDetailNotAJobShell>
 
         <ProfileEntry />

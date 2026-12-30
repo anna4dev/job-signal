@@ -16,7 +16,7 @@ import { getJobStackAliasIndex } from "@/lib/jobTechStackCache";
 import { stackFilterExistsClauses } from "@/lib/jobTechStack";
 
 type QueryParam = string | number | null;
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata = {
   title: "Hacker News Who's Hiring | Structured & Filterable Job Board",
@@ -174,7 +174,7 @@ const getJobsPage = unstable_cache(
     return { total, jobs };
   },
   ["jobs-page-v3"],
-  { revalidate: 60, tags: ["jobs-page-tag-v3"] },
+  { revalidate: 3600, tags: ["jobs-page-tag-v3"] },
 );
 
 export default async function JobsPage({
