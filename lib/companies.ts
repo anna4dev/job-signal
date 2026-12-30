@@ -10,6 +10,7 @@ import type {
   CompanyListItem,
   CompanyQuickStats,
 } from "@/types/company";
+import { unstable_cache } from "next/cache";
 
 /** Parse a GROUP_CONCAT months CSV into a trimmed string list. */
 function parseMonthsCsv(raw: unknown): string[] {
@@ -44,10 +45,6 @@ const SQL_PLACEHOLDER_NAMES = [
   "none",
 ] as const;
 
-/** Short TTL so list + sitemap share work without unbounded per-request scans. */
-const AGGREGATE_TTL_MS = 5 * 60 * 1000;
-let aggregateSnapshot: { at: number; rows: CompanyAggRow[] } | null = null;
-
 /**
  * Load companies that already pass cheap SQL gates (job_count > 2, >1 posting
  * month, non-placeholder name). Full indexability (non-adjacent months) is
@@ -55,18 +52,11 @@ let aggregateSnapshot: { at: number; rows: CompanyAggRow[] } | null = null;
  *
  * Also used by Phase C peer matching to avoid per-request LOWER(TRIM) scans.
  */
-export async function loadCompanyAggregates(): Promise<CompanyAggRow[]> {
-  const now = Date.now();
-  if (
-    aggregateSnapshot &&
-    now - aggregateSnapshot.at < AGGREGATE_TTL_MS
-  ) {
-    return aggregateSnapshot.rows;
-  }
-
-  const placeholders = SQL_PLACEHOLDER_NAMES.map(() => "?").join(",");
-  const result = await db.execute({
-    sql: `
+export const loadCompanyAggregates = unstable_cache(
+  async (): Promise<CompanyAggRow[]> => {
+    const placeholders = SQL_PLACEHOLDER_NAMES.map(() => "?").join(",");
+    const result = await db.execute({
+      sql: `
       SELECT
         c.company_id,
         c.company_name,
@@ -85,26 +75,27 @@ export async function loadCompanyAggregates(): Promise<CompanyAggRow[]> {
         AND COUNT(DISTINCT strftime('%Y-%m', j.post_at)) > 1
       ORDER BY MAX(j.post_at) DESC
     `,
-    args: [...SQL_PLACEHOLDER_NAMES],
-  });
+      args: [...SQL_PLACEHOLDER_NAMES],
+    });
 
-  const rows = result.rows.map((row) => {
-    const r = row as Record<string, unknown>;
-    return {
-      company_id: asString(r.company_id),
-      company_name: asString(r.company_name),
-      industry: asNullableString(r.industry),
-      size: asNullableString(r.size),
-      funding_stage: asNullableString(r.funding_stage),
-      job_count: asNumber(r.job_count),
-      last_post_at: asNullableString(r.last_post_at),
-      posting_months: parseMonthsCsv(r.posting_months),
-    };
-  });
-
-  aggregateSnapshot = { at: now, rows };
-  return rows;
-}
+    const rows = result.rows.map((row) => {
+      const r = row as Record<string, unknown>;
+      return {
+        company_id: asString(r.company_id),
+        company_name: asString(r.company_name),
+        industry: asNullableString(r.industry),
+        size: asNullableString(r.size),
+        funding_stage: asNullableString(r.funding_stage),
+        job_count: asNumber(r.job_count),
+        last_post_at: asNullableString(r.last_post_at),
+        posting_months: parseMonthsCsv(r.posting_months),
+      };
+    });
+    return rows;
+  },
+  ["company-aggregates-v1"],
+  { revalidate: 86400, tags: ["company-aggregates"] }, // 24 小时
+);
 
 /**
  * Paginated list of indexable companies (SEO gate), optionally filtered by q.
@@ -155,9 +146,9 @@ export async function listIndexableCompanies(opts: {
 }
 
 /** Indexable company ids + last_modified for sitemap generation. */
-export async function listIndexableCompanyIdsForSitemap(limit = 500): Promise<
-  { company_id: string; last_modified: Date }[]
-> {
+export async function listIndexableCompanyIdsForSitemap(
+  limit = 500,
+): Promise<{ company_id: string; last_modified: Date }[]> {
   const aggs = await loadCompanyAggregates();
   const indexable = aggs.filter((row) =>
     isCompanyIndexable({
@@ -169,9 +160,7 @@ export async function listIndexableCompanyIdsForSitemap(limit = 500): Promise<
 
   return indexable.slice(0, limit).map((row) => ({
     company_id: row.company_id,
-    last_modified: row.last_post_at
-      ? new Date(row.last_post_at)
-      : new Date(),
+    last_modified: row.last_post_at ? new Date(row.last_post_at) : new Date(),
   }));
 }
 
