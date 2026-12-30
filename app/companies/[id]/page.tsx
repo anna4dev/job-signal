@@ -71,7 +71,10 @@ export async function generateMetadata({
   const id = safeDecodeId(rawId);
   const company = id ? await getCompanyDetail(id) : null;
   if (!company || !id) {
-    return { title: "Company Not Found", robots: { index: false, follow: false } };
+    return {
+      title: "Company Not Found",
+      robots: { index: false, follow: false },
+    };
   }
   const stats = await getCompanyQuickStats(id, company.company_name);
   const title = `${company.company_name} Hiring | HN Who's Hiring`;
@@ -300,8 +303,8 @@ export default async function CompanyDetailPage({
             <span className="font-semibold text-slate-700">Source:</span>{" "}
             {company.source || "Hacker News Who's Hiring"}
             {company.confidence ? ` · confidence ${company.confidence}` : ""}.
-            Signals are derived from public posts; verify details on the original
-            thread and company career page.
+            Signals are derived from public posts; verify details on the
+            original thread and company career page.
           </p>
           <p>
             Feedback: use Report Issue on a job page if structured fields look
