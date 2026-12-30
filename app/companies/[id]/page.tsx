@@ -16,7 +16,7 @@ import {
 } from "@/lib/companies";
 import { getCompanyEvidence } from "@/lib/companyEvidence";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /** Parse a JSON string array field from company_structured. */
 function parseJsonArray(raw: string | null): string[] {

@@ -7,7 +7,7 @@ import ProfileEntry from "@/components/ProfileEntry";
 import { listIndexableCompanies } from "@/lib/companies";
 import type { Metadata } from "next";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Companies Hiring on Hacker News | Job Signal",

@@ -14,7 +14,7 @@ import JobRawPostSection from "@/components/JobOverrides/JobRawPostSection";
 import JobDetailNotAJobShell from "@/components/JobOverrides/JobDetailNotAJobShell";
 import { toFitJobInput } from "@/lib/fit";
 import Link from "next/link";
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
